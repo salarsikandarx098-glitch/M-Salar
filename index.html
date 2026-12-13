@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M SALAR Digital Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#000;color:#fff}
+.container{max-width:1100px;margin:auto;padding:0 15px}
+.navbar{background:#111;border-bottom:2px solid #ff0000;position:sticky;top:0;z-index:99;padding:14px 0}
+.nav-flex{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px;color:#fff;text-decoration:none}.logo span{color:#ff0000;font-size:12px}
+.btn-primary{background:#ff0000;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;display:inline-block;text-decoration:none}
+.btn-outline{background:transparent;color:#fff;border:1px solid #fff;padding:9px 16px;border-radius:8px;cursor:pointer;display:inline-block}
+.hero{background:linear-gradient(135deg,#200000,#000);padding:40px 0;text-align:center}.hero h1{font-size:32px}.hero h1 span{color:#ff0000}.hero p{color:#aaa;margin:12px 0}.badge{background:#ff0000;padding:5px 12px;border-radius:20px;font-size:12px}
+.section{padding:20px 0}.section-title{font-size:24px;margin-bottom:12px}.section-title span{color:#ff0000}
+.category-bar{display:flex;gap:8px;flex-wrap:wrap}.cat-btn{background:#111;color:#fff;border:1px solid #333;padding:9px 14px;border-radius:20px;cursor:pointer}.cat-btn.active{background:#ff0000}
+.search-box{background:#111;color:#fff;border:1px solid #333;padding:10px;border-radius:8px;outline:none;width:100%;max-width:300px;margin:10px 0}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.product-card{background:#111;border:1px solid #222;border-radius:12px;padding:12px}.product-card img{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#222}.p-cat{font-size:11px;color:#ff0000}.product-card h3{font-size:15px;margin:6px 0}.p-desc{font-size:12px;color:#999}.p-price{font-weight:800;color:#ff0000;margin:8px 0}
+.full-width{width:100%;text-align:center}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:15px}.modal-content{background:#111;border:1px solid #333;border-radius:14px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto;position:relative}.close-btn{position:absolute;top:10px;right:15px;font-size:28px;cursor:pointer}
+.modal-content input{width:100%;background:#000;color:#fff;border:1px solid #333;padding:11px;border-radius:8px;margin:6px 0;outline:none}
+#adminPage input{width:100%;background:#000;color:#fff;border:1px solid #333;padding:11px;border-radius:8px;margin:5px 0}
+footer{background:#111;padding:20px 0;text-align:center;margin-top:20px;font-size:13px;color:#888}
+#waBtn{position:fixed;bottom:20px;right:15px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none;z-index:99}
+#cartBtn{position:fixed;bottom:90px;right:15px;background:#ff0000;color:#fff;padding:12px 16px;border-radius:30px;z-index:99;cursor:pointer;font-weight:700}
+.row{background:#222;padding:10px;border-radius:8px;margin:6px 0}
+.row-flex{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.del{background:red;color:#fff;border:0;padding:5px 10px;border-radius:6px;cursor:pointer}
+</style></head>
+<body>
+<header class="navbar"><div class="container nav-flex"><a href="#" class="logo">M SALAR <span>DIGITAL STORE</span></a><div><button class="btn-outline" onclick="openTab('home')">Home</button> <button class="btn-primary" onclick="openAdmin()">Admin Panel</button></div></div></header>
+
+<div id="homePage">
+<section class="hero"><div class="container"><span class="badge">Trusted Digital Marketplace</span><h1>Everything Digital,<br><span>All in One Place.</span></h1><p>Premium Apps, Software, Video Editing Tools &amp; <strong>Courses.</strong></p><p style="color:#ffcc00;font-size:13px">🌙 Shaam 6 - Subah 6 Night Service ON | WhatsApp: 03359839465</p></div></section>
+<section class="section container"><h2 class="section-title">All <span>Categories</span></h2><div class="category-bar"><button class="cat-btn active" onclick="filterCat('All',this)">All</button><button class="cat-btn" onclick="filterCat('Software & Tools',this)">Software &amp; Tools</button><button class="cat-btn" onclick="filterCat('Courses',this)">Courses</button><button class="cat-btn" onclick="filterCat('Web Scripts',this)">Web Scripts</button><button class="cat-btn" onclick="filterCat('Accounts & Keys',this)">Accounts &amp; Keys</button></div><input id="searchInput" class="search-box" placeholder="Search products... CapCut, Canva..." oninput="render()"><div class="products-grid" id="productsGrid"><p>Loading...</p></div></section>
+</div>
+
+<div id="adminPage" style="display:none" class="container section">
+<h2 class="section-title">🔥 Control <span>Panel</span></h2>
+<div id="loginBox" style="background:#111;padding:15px;border-radius:12px"><input id="adminPass" type="password" placeholder="Enter Admin Password"><button class="btn-primary full-width" style="margin-top:8px" onclick="adminLogin()">Login</button></div>
+<div id="adminMain" style="display:none">
+<div style="background:#111;padding:12px;border-radius:10px;margin:10px 0">Total Products: <b id="statP">0</b> | Total Orders: <b id="statO">0</b> | Total Revenue: <b id="statR">Rs.0</b></div>
+<h3>Add New Product</h3><div style="background:#111;padding:12px;border-radius:12px"><input id="pName" placeholder="Name - CapCut Pro"><input id="pCat" placeholder="Category - Software & Tools"><input id="pPrice" type="number" placeholder="Price - 299"><input id="pImg" placeholder="Image Link https://..."><input id="pDesc" placeholder="Description"><button class="btn-primary full-width" onclick="addProduct()">+ Add Product</button><p style="font-size:12px;color:#25D366;margin-top:8px">✅ Yahan se add kiya product ab sab visitors ko dikhega.</p></div>
+<h3 style="margin-top:15px">All Products</h3><div id="adminList"></div>
+<h3 style="margin-top:15px">All Orders</h3><div id="adminOrders"></div>
+<button class="btn-outline full-width" style="margin-top:10px" onclick="logout()">Logout</button>
+<button class="btn-outline full-width" style="margin-top:10px" onclick="openTab('home')">Back To Store</button>
+</div></div>
+
+<div id="cartBtn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</div>
+<a id="waBtn" href="https://wa.me/923359839465?text=Hi%20M%20SALAR" target="_blank" rel="noopener">💬</a>
+
+<div id="orderModal" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeModal('orderModal')">&times;</span><h2 id="mTitle">Product</h2><p id="mDesc" style="color:#aaa;font-size:13px;margin:8px 0"></p><p id="mPrice" style="color:#ff0000;font-weight:800;font-size:20px"></p><input id="cName" placeholder="Your Full Name"><input id="cPhone" placeholder="WhatsApp Number"><input id="cPay" placeholder="Payment Method / Transaction ID"><button class="btn-primary full-width" onclick="confirmOrder()">Confirm Order Now</button><p id="orderMsg" style="color:#25D366;font-size:13px;margin-top:8px"></p></div></div>
+<div id="cartModal" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeModal('cartModal')">&times;</span><h2>🛒 Your Cart</h2><div id="cartItems"></div><h3 id="cartTotal" style="margin:10px 0"></h3><input id="ccName" placeholder="Your Name"><input id="ccPhone" placeholder="WhatsApp Number"><input id="ccAddr" placeholder="Payment Method / Transaction ID"><button class="btn-primary full-width" onclick="checkoutCart()">Place Order</button><p id="cartMsg" style="color:#25D366;font-size:13px"></p></div></div>
+
+<footer><div class="container"><p>© 2026 <strong>M SALAR Digital Store</strong></p><p>WhatsApp: 03359839465 | Timing: Shaam 6 - Subah 6 🌙</p></div></footer>
+
+<script>
+let PRODUCTS=[], ORDERS=[], CART=[], CUR_CAT='All', CUR_ID='';
+try{CART=JSON.parse(localStorage.getItem('ms_cart')||'[]')}catch(e){CART=[]}
+let TOKEN=sessionStorage.getItem('ms_token')||'';
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ph=n=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#111"/><text x="200" y="155" fill="#fff" font-size="22" font-family="Arial" text-anchor="middle">${esc(n).slice(0,28)}</text></svg>`);
+const WA='923359839465';
+
+async function api(path,opts={}){
+ const h={'Content-Type':'application/json'}; if(TOKEN)h.Authorization='Bearer '+TOKEN;
+ const r=await fetch('/api'+path,{...opts,headers:h});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&path.startsWith('/admin')){logout(true);}
+ if(!r.ok)throw new Error(d.error||'Server error');
+ return d;
+}
+function saveCart(){localStorage.setItem('ms_cart',JSON.stringify(CART));}
+
+async function loadProducts(){
+ try{PRODUCTS=await api('/products');}catch(e){document.getElementById('productsGrid').innerHTML='<p>Products load nahi huay. Page refresh karo.</p>';return;}
+ render();
+}
+function render(){
+ let q=(document.getElementById('searchInput').value||'').toLowerCase();
+ let list=PRODUCTS.filter(p=>(CUR_CAT==='All'||p.cat===CUR_CAT)&&p.name.toLowerCase().includes(q));
+ document.getElementById('productsGrid').innerHTML=list.map(p=>`<div class="product-card"><img src="${esc(p.img||ph(p.name))}" onerror="this.onerror=null;this.src=ph(this.alt)" alt="${esc(p.name)}"><span class="p-cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3><p class="p-desc">${esc(p.desc)}</p><div class="p-price">Rs. ${esc(p.price)}</div><button class="btn-primary full-width" onclick="openOrder('${esc(p.id)}')">View & Order</button><button class="btn-outline full-width" style="margin-top:6px" onclick="addCart('${esc(p.id)}')">Add To Cart 🛒</button></div>`).join('')||'<p>Koi product nahi mila</p>';
+ updateCartCount();
+}
+function filterCat(c,btn){CUR_CAT=c;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function openOrder(id){let p=PRODUCTS.find(x=>x.id===id);if(!p)return;CUR_ID=id;mTitle.innerText=p.name;mDesc.innerText=p.desc;mPrice.innerText='Rs. '+p.price;orderMsg.innerText='';orderModal.style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+async function placeOrder(items,customer,phone,note){
+ const r=await api('/orders',{method:'POST',body:JSON.stringify({items,customer,phone,note})});
+ window.open(`https://wa.me/${WA}?text=${encodeURIComponent('Hi M SALAR, New Order: '+r.name+' | Total: Rs.'+r.total+' | Name: '+customer+' | Phone: '+phone+' | Payment: '+note+' | ID: '+r.id)}`,'_blank');
+ return r;
+}
+async function confirmOrder(){
+ let name=cName.value.trim(),phone=cPhone.value.trim(),pay=cPay.value.trim();
+ if(!name||!phone||!pay){alert('Saare boxes bharo');return;}
+ try{const r=await placeOrder([{id:CUR_ID,qty:1}],name,phone,pay);orderMsg.innerText='✅ Order Ho Gaya! ID: '+r.id;}
+ catch(e){alert('Error: '+e.message);}
+}
+function addCart(id){let f=CART.find(x=>x.id===id);if(f)f.qty++;else CART.push({id,qty:1});saveCart();updateCartCount();alert('Cart me add ho gaya!');}
+function updateCartCount(){cartCount.innerText=CART.reduce((s,x)=>s+x.qty,0);}
+function openCart(){
+ CART=CART.filter(it=>PRODUCTS.find(x=>x.id===it.id));
+ cartItems.innerHTML=CART.map(it=>{let p=PRODUCTS.find(x=>x.id===it.id);return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #222"><span>${esc(p.name)} x ${it.qty}</span><span>Rs.${p.price*it.qty}</span></div>`}).join('')||'Cart Khali Hai';
+ cartTotal.innerText='Total: Rs.'+CART.reduce((s,it)=>{let p=PRODUCTS.find(x=>x.id===it.id);return s+(p?p.price*it.qty:0)},0);
+ cartMsg.innerText='';cartModal.style.display='flex';
+}
+async function checkoutCart(){
+ let n=ccName.value.trim(),ph_=ccPhone.value.trim(),pay=ccAddr.value.trim();
+ if(!n||!ph_||!pay||!CART.length){alert('Sab bharo aur cart me product add karo');return;}
+ try{const r=await placeOrder(CART,n,ph_,pay);CART=[];saveCart();updateCartCount();cartMsg.innerText='✅ Order Ho Gaya! ID: '+r.id;cartItems.innerHTML='';cartTotal.innerText='';}
+ catch(e){alert('Error: '+e.message);}
+}
+
+function openTab(t){homePage.style.display=t==='home'?'block':'none';adminPage.style.display=t==='home'?'none':'block';}
+function openAdmin(){openTab('admin');if(TOKEN){showAdmin();}}
+async function adminLogin(){
+ try{const r=await api('/login',{method:'POST',body:JSON.stringify({password:adminPass.value})});TOKEN=r.token;sessionStorage.setItem('ms_token',TOKEN);adminPass.value='';showAdmin();}
+ catch(e){alert(e.message);}
+}
+function logout(silent){TOKEN='';sessionStorage.removeItem('ms_token');loginBox.style.display='block';adminMain.style.display='none';if(!silent)openTab('home');}
+async function showAdmin(){loginBox.style.display='none';adminMain.style.display='block';await renderAdmin();}
+async function renderAdmin(){
+ try{ORDERS=await api('/admin/orders');}catch(e){return;}
+ statP.innerText=PRODUCTS.length;statO.innerText=ORDERS.length;statR.innerText='Rs.'+ORDERS.reduce((s,o)=>s+o.price,0);
+ adminList.innerHTML=PRODUCTS.map(p=>`<div class="row row-flex"><span>${esc(p.name)} - Rs.${esc(p.price)}</span><button class="del" onclick="delProduct('${esc(p.id)}')">Delete</button></div>`).join('');
+ adminOrders.innerHTML=ORDERS.map(o=>`<div class="row"><div class="row-flex"><span><b>${esc(o.id)}</b> - ${esc(o.name)} - Rs.${esc(o.price)}</span><button class="del" onclick="delOrder('${esc(o.id)}')">X</button></div>${esc(o.customer)} | ${esc(o.phone)} | ${esc(o.note)}<br><small style="color:#888">${esc(new Date(o.date).toLocaleString())}</small></div>`).join('')||'Koi order nahi';
+}
+async function addProduct(){
+ let n=pName.value.trim(),c=pCat.value.trim()||'General',pr=Number(pPrice.value)||0,im=pImg.value.trim(),d=pDesc.value.trim();
+ if(!n||!pr){alert('Name aur Price likho');return;}
+ try{await api('/admin/products',{method:'POST',body:JSON.stringify({name:n,cat:c,price:pr,img:im,desc:d})});
+  pName.value=pCat.value=pPrice.value=pImg.value=pDesc.value='';
+  await loadProducts();await renderAdmin();alert('Product Add Ho Gaya! Ab sab ko dikhega.');}
+ catch(e){alert(e.message);}
+}
+async function delProduct(id){if(!confirm('Delete?'))return;try{await api('/admin/products/'+encodeURIComponent(id),{method:'DELETE'});await loadProducts();await renderAdmin();}catch(e){alert(e.message);}}
+async function delOrder(id){if(!confirm('Order delete?'))return;try{await api('/admin/orders/'+encodeURIComponent(id),{method:'DELETE'});await renderAdmin();}catch(e){alert(e.message);}}
+
+loadProducts();
+</script></body></html>
